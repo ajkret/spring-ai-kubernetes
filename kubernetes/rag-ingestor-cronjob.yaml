@@ -1,0 +1,90 @@
+# Daily RAG PDF Ingestion CronJob
+#
+# Runs once a day at 02:00 UTC to extract, chunk, embed (Ollama bge-m3),
+# and idempotently upsert PDFs from /data/pdfs into PostgreSQL (pgvector).
+#
+# Trigger manually anytime without waiting for the schedule:
+#   kubectl create job --from=cronjob/fin-radar-rag-ingestor rag-manual-1 -n fin-radar
+#   kubectl logs -f job/rag-manual-1 -n fin-radar
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: fin-radar-rag-ingestor
+  namespace: fin-radar
+spec:
+  schedule: "0 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      activeDeadlineSeconds: 600
+      template:
+        metadata:
+          labels:
+            app: fin-radar-rag-ingestor
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: fin-radar-rag-ingestor
+              image: kretz71/fin-radar-rag-ingestor:latest
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: SPRING_PROFILES_ACTIVE
+                  value: "k8s"
+                - name: OLLAMA_BASE_URL
+                  value: "http://host.rancher-desktop.internal:11434"
+                - name: OLLAMA_EMBEDDING_MODEL
+                  value: "bge-m3"
+                - name: RAG_PDF_PATTERN
+                  value: "file:/data/pdfs/*.pdf"
+                - name: POSTGRES_USER
+                  valueFrom:
+                    secretKeyRef:
+                      name: db-secret
+                      key: username
+                - name: POSTGRES_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: db-secret
+                      key: password
+              resources:
+                requests:
+                  memory: "256Mi"
+                  cpu: "250m"
+                limits:
+                  # JVM uses -XX:MaxRAMPercentage=75.0 (~576Mi heap, leaving ~192Mi for metaspace/PDFBox)
+                  memory: "768Mi"
+                  cpu: "1"
+              volumeMounts:
+                - name: rag-pdfs
+                  mountPath: /data/pdfs
+                  readOnly: true
+          volumes:
+            # ------------------------------------------------------------------
+            # External PDF Directory Configuration
+            # Only change `hostPath.path` below to match your machine — keep
+            # `mountPath: /data/pdfs` and `RAG_PDF_PATTERN: file:/data/pdfs/*.pdf` as-is!
+            #
+            # Examples by OS / cluster:
+            #   - Windows (Rancher Desktop / WSL2):
+            #       D:\kubernetes\fin-radar\pdfs -> /mnt/d/kubernetes/fin-radar/pdfs
+            #       C:\fin-radar\pdfs            -> /mnt/c/fin-radar/pdfs
+            #   - macOS (Rancher Desktop / Docker Desktop):
+            #       /Users/<your-user>/fin-radar/pdfs
+            #   - Linux:
+            #       /home/<your-user>/fin-radar/pdfs
+            #   - k3d:
+            #       Create cluster with `--volume "C:/path/to/pdfs:/data/pdfs@all"`
+            #       and set `hostPath.path: /data/pdfs`.
+            #   - Cloud production (EKS/AKS/GKE):
+            #       Replace hostPath with Object Storage (S3/Blob/GCS) or a ReadWriteMany (RWX) PVC.
+            #
+            # After editing, re-apply:
+            #   kubectl apply -f kubernetes/rag-ingestor-cronjob.yaml
+            # ------------------------------------------------------------------
+            - name: rag-pdfs
+              hostPath:
+                path: /mnt/d/kubernetes/fin-radar/pdfs
+                type: DirectoryOrCreate

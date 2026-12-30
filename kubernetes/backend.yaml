@@ -1,0 +1,118 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fin-radar-backend
+  namespace: fin-radar
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fin-radar-backend
+  template:
+    metadata:
+      labels:
+        app: fin-radar-backend
+    spec:
+      containers:
+        - name: fin-radar-backend
+          image: kretz71/fin-radar-backend:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            # Switch providers by changing profile:
+            #   k8s,ollama     -> Local Ollama on Windows host (RTX 4090)
+            #   k8s,google     -> Google GenAI / Gemini (requires GEMINI_API_KEY)
+            #   k8s,anthropic  -> Anthropic Claude (requires ANTHROPIC_API_KEY)
+            - name: SPRING_PROFILES_ACTIVE
+              value: "k8s,ollama"
+            - name: OLLAMA_BASE_URL
+              value: "http://host.rancher-desktop.internal:11434"
+            - name: OLLAMA_MODEL
+              value: "qwen3.8:27b-mtp-q4_K_M"
+            - name: MCP_CLIENT_ENABLED
+              value: "true"
+            - name: APP_AGENT_STUB_MODE
+              value: "false"
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: username
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: password
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: ai-secret
+                  key: GEMINI_API_KEY
+                  optional: true
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: ai-secret
+                  key: ANTHROPIC_API_KEY
+                  optional: true
+          resources:
+            limits:
+              memory: "1024Mi"
+              cpu: "1"
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          volumeMounts:
+            - name: guardrails-dir
+              mountPath: /data/guardrails
+              readOnly: true
+      volumes:
+        # ------------------------------------------------------------------
+        # External Guardrails Directory Configuration - no uploads from or to the container are allowed
+        # Only change `hostPath.path` below to match your machine — keep
+        # `mountPath: /data/guardrails`
+        #
+        # Examples by OS / cluster:
+        #   - Windows (Rancher Desktop / WSL2):
+        #       D:\kubernetes\fin-radar\guardrails -> /mnt/d/kubernetes/fin-radar/guardrails
+        #       C:\fin-radar\guardrails            -> /mnt/c/fin-radar/guardrails
+        #   - macOS (Rancher Desktop / Docker Desktop):
+        #       /Users/<your-user>/fin-radar/guardrails
+        #   - Linux:
+        #       /home/<your-user>/fin-radar/guardrails
+        #   - k3d:
+        #       Create cluster with `--volume "C:/path/to/guardrails:/data/guardrails@all"`
+        #       and set `hostPath.path: /data/guardrails`.
+        #   - Cloud production (EKS/AKS/GKE):
+        #       Replace hostPath with Object Storage (S3/Blob/GCS) or a ReadWriteMany (RWX) PVC.
+        #
+        # After editing, re-apply:
+        #   kubectl apply -f kubernetes/backend.yaml
+        # ------------------------------------------------------------------
+        - name: guardrails-dir
+          hostPath:
+            path: /mnt/d/kubernetes/fin-radar/guardrails
+            type: DirectoryOrCreate
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fin-radar-backend-svc
+  namespace: fin-radar
+spec:
+  selector:
+    app: fin-radar-backend
+  ports:
+    - port: 80
+      targetPort: 8080

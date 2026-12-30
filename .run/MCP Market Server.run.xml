@@ -1,0 +1,12 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="MCP Market Server" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <envs>
+      <env name="BRAPI_API_TOKEN" value="ooKCpEL3BFWfynkaGdTeX4" />
+    </envs>
+    <module name="mcp-market-server" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.dersommer.finradar.mcp.McpMarketServerApplication" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

@@ -1,0 +1,12 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="RAG Ingestor (Local)" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <envs>
+      <env name="RAG_PDF_PATTERN" value="file:D:/kubernetes/fin-radar/pdfs/*.pdf" />
+    </envs>
+    <module name="fin-radar-rag-ingestor" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.dersommer.finradar.FinRadarRagIngestor" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

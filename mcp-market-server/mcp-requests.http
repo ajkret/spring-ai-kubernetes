@@ -1,0 +1,130 @@
+### Run "MCP Market Server" in IntelliJ (port 8081), then click the green Play buttons top-to-bottom!
+
+### 1. Health check
+GET http://localhost:8081/actuator/health
+
+### 2. MCP Initialize (captures Mcp-Session-Id automatically for the next requests)
+POST http://localhost:8081/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "initialize",
+  "params": {
+    "protocolVersion": "2025-03-26",
+    "capabilities": {},
+    "clientInfo": {
+      "name": "intellij-http-client",
+      "version": "1.0.0"
+    }
+  }
+}
+
+> {%
+  const sid = response.headers.valueOf("Mcp-Session-Id");
+  if (sid) {
+    client.global.set("mcpSessionId", sid);
+  }
+%}
+
+### 3. MCP Initialized notification
+POST http://localhost:8081/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+Mcp-Session-Id: {{mcpSessionId}}
+
+{
+  "jsonrpc": "2.0",
+  "method": "notifications/initialized"
+}
+
+### 4. List all registered MCP tools
+POST http://localhost:8081/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+Mcp-Session-Id: {{mcpSessionId}}
+
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/list",
+  "params": {}
+}
+
+### 5. Call getBrazilRates (hits live BrasilAPI!)
+POST http://localhost:8081/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+Mcp-Session-Id: {{mcpSessionId}}
+
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "getBrazilRates",
+    "arguments": {}
+  }
+}
+
+### 6. Call getCnpjDetails (hits live BrasilAPI CNPJ — Banco do Brasil)
+POST http://localhost:8081/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+Mcp-Session-Id: {{mcpSessionId}}
+
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "method": "tools/call",
+  "params": {
+    "name": "getCnpjDetails",
+    "arguments": {
+      "cnpj": "00000000000191"
+    }
+  }
+}
+
+### 7. Call getB3Tickers (hits live brapi.dev /api/v2/tickers)
+POST http://localhost:8081/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+Mcp-Session-Id: {{mcpSessionId}}
+
+{
+  "jsonrpc": "2.0",
+  "id": 5,
+  "method": "tools/call",
+  "params": {
+    "name": "getB3Tickers",
+    "arguments": {
+      "search": "PETR",
+      "page": 1,
+      "limit": 5
+    }
+  }
+}
+
+### 8. Call getB3Quote (hits live brapi.dev /api/quote/PETR4)
+POST http://localhost:8081/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+Mcp-Session-Id: {{mcpSessionId}}
+
+{
+  "jsonrpc": "2.0",
+  "id": 6,
+  "method": "tools/call",
+  "params": {
+    "name": "getB3Quote",
+    "arguments": {
+      "ticker": "PETR4"
+    }
+  }
+}
+
+
+### Test brapi.dev API token (set in application.yml or environment variable BRAPI_API_TOKEN)
+GET https://brapi.dev/api/v2/tickers

@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: mcp-market-server
+
+  threads:
+    virtual:
+      enabled: true
+
+  # TODO (Learning Goal - MCP Server):
+  # Configure your MCP Server transport (Streamable HTTP / SSE) and expose tools for:
+  #   1. BrasilAPI Taxas: https://brasilapi.com.br/api/taxas/v1
+  #   2. BrasilAPI CNPJ:  https://brasilapi.com.br/api/cnpj/v1/{cnpj}
+  #   3. Frankfurter FX:  https://api.frankfurter.app/latest?from=USD&to=BRL,EUR
+  #   4. CoinGecko:       https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd,brl&include_24hr_change=true
+  ai:
+    mcp:
+      server:
+        name: fin-radar-market-mcp
+        version: 1.0.0
+        type: SYNC
+        protocol: STREAMABLE
+
+market:
+  brasil-api:
+    base-url: https://brasilapi.com.br/api
+    taxas-url: /taxas/v1
+    cnpj-url: /cnpj/v1
+  br-api-dev:
+    base-url: https://brapi.dev/api
+    quote-url: /quote
+    tickers-url: /v2/tickers
+    # Read from environment variable (or Kubernetes Secret market-api-secret) — never commit real tokens!
+    api-token: ${BRAPI_API_TOKEN:}
+
+server:
+  port: ${SERVER_PORT:8081}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  rag:
+    ingest-on-startup: true

@@ -1,0 +1,28 @@
+### Debug RAG Retrieval & Grounded Chat (Local Backend on :8080, or replace localhost:8080 with traefik.fin-radar.localdev.me/api)
+
+### 1. Cross-lingual RAG search (English query -> Portuguese PDF Page 2: MXRF11, HGLG11)
+GET http://localhost:8080/rag/search?q=Which+FIIs+work+without+an+API+key&topK=4&threshold=0.4
+
+### 2. HTTP 429 troubleshooting lookup (Page 3: Retry-After, X-Brapi-Concurrency-Limit)
+GET http://localhost:8080/rag/search?q=What+does+HTTP+429+mean&topK=4&threshold=0.4
+
+### 3. Free plan limits lookup (Page 3 & 5: 1,000 req/month, 1 concurrent, ~30 min delay)
+GET http://localhost:8080/rag/search?q=Qual+o+limite+do+plano+gratis+da+BRAPI&topK=4&threshold=0.4
+
+### 4. End-to-end Chat with RAG + MCP (asks about free-tier rules)
+POST http://localhost:8080/chat
+Content-Type: application/json
+
+{
+  "message": "What are the BRAPI free tier limits, and which stocks and FIIs can I test without an API key?",
+  "sessionId": "rag-demo-1"
+}
+
+### 5. End-to-end Chat with RAG warning + live MCP quote
+POST http://localhost:8080/chat
+Content-Type: application/json
+
+{
+  "message": "Can I fetch quotes for 5 stocks at once on the free plan? Also check the current price of PETR4.",
+  "sessionId": "rag-demo-1"
+}

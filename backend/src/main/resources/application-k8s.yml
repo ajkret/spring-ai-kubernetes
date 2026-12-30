@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres-svc.fin-radar.svc.cluster.local:5432/finradar
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:PASSWORD}
+
+  ai:
+    ollama:
+      # Reaches Ollama running natively on the Windows host (with RTX 4090)
+      # from inside Rancher Desktop's k3s cluster.
+      # Ensure OLLAMA_HOST=0.0.0.0:11434 is set on Windows.
+      base-url: ${OLLAMA_BASE_URL:http://host.rancher-desktop.internal:11434}
+
+    mcp:
+      client:
+        streamable-http:
+          connections:
+            market-data:
+              url: ${MCP_MARKET_SERVER_URL:http://mcp-market-server-svc.fin-radar.svc.cluster.local}
+              endpoint: /mcp
+app:
+  worker:
+    enabled: ${APP_WORKER_ENABLED:true}
+  guardrails:
+    pattern: ${APP_GUARDRAILS_PATTERN:file:/data/guardrails}

@@ -1,0 +1,14 @@
+# Dynamic PersistentVolumeClaim managed automatically by Rancher Desktop's
+# built-in local-path provisioner (no hardcoded Windows hostPath required).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pgvector-pvc
+  namespace: fin-radar
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 2Gi

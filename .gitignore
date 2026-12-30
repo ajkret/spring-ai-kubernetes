@@ -1,0 +1,10 @@
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+backend/target/
+mcp-market-server/target/
+rag-ingestor/target/
+frontend/node_modules/
+frontend/dist/

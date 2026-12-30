@@ -1,0 +1,14 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Backend (Ollama - Live)" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <option name="ACTIVE_PROFILES" value="ollama" />
+    <envs>
+      <env name="APP_AGENT_STUB_MODE" value="false" />
+      <env name="BRAPI_API_TOKEN" value="ooKCpEL3BFWfynkaGdTeX4" />
+    </envs>
+    <module name="index-tracker-backend" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.dersommer.finradar.FinRadarBackendApplication" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres-svc.fin-radar.svc.cluster.local:5432/finradar
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:PASSWORD}
+
+  ai:
+    ollama:
+      # Reaches Ollama running natively on the Windows host (in my case) from Rancher Desktop k3s
+      base-url: ${OLLAMA_BASE_URL:http://host.rancher-desktop.internal:11434}
+
+app:
+  rag:
+    pdf-pattern: ${RAG_PDF_PATTERN:file:/data/pdfs/*.pdf}

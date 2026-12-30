@@ -1,0 +1,13 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Backend (Ollama - Stub)" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <option name="ACTIVE_PROFILES" value="ollama" />
+    <envs>
+      <env name="APP_AGENT_STUB_MODE" value="true" />
+    </envs>
+    <module name="fin-radar-backend" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.dersommer.finradar.FinRadarBackendApplication" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
