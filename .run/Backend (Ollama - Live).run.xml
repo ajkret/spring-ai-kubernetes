@@ -3,7 +3,7 @@
     <option name="ACTIVE_PROFILES" value="ollama" />
     <envs>
       <env name="APP_AGENT_STUB_MODE" value="false" />
-      <env name="BRAPI_API_TOKEN" value="ooKCpEL3BFWfynkaGdTeX4" />
+      <env name="BRAPI_API_TOKEN" value="your-token-here" />
     </envs>
     <module name="index-tracker-backend" />
     <option name="SPRING_BOOT_MAIN_CLASS" value="com.dersommer.finradar.FinRadarBackendApplication" />
